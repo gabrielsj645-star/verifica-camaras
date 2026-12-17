@@ -1,0 +1,21 @@
+nome,site,status_site,portal,status_portal,verificado_em
+Betim,https://www.camarabetim.mg.gov.br,HTTP 200,https://sapl.betim.mg.leg.br,ERRO DE CONEXAO,2026-12-17 19:15:21
+Bom Despacho,https://www.bomdespacho.mg.leg.br,HTTP 200,https://sapl.bomdespacho.mg.leg.br,HTTP 200,2026-12-17 19:15:22
+Brumadinho,https://www.cmbrumadinho.mg.gov.br,HTTP 200,https://sapl.brumadinho.mg.leg.br,ERRO DE CONEXAO,2026-12-17 19:15:23
+Congonhas,https://www.congonhas.mg.leg.br,HTTP 200,https://sapl.congonhas.mg.leg.br,HTTP 200,2026-12-17 19:15:23
+Contagem,https://www.cmc.mg.gov.br,HTTP 200,https://sapl.contagem.mg.leg.br,HTTP 200,2026-12-17 19:15:25
+Divinópolis,https://www.divinopolis.mg.leg.br,HTTP 200,https://sapl.divinopolis.mg.leg.br,HTTP 200,2026-12-17 19:15:25
+Ibirité,https://www.camaraibirite.mg.gov.br,HTTP 200,https://sapl.ibirite.mg.leg.br,ERRO DE CONEXAO,2026-12-17 19:15:27
+Itabirito,https://www.itabirito.mg.leg.br,HTTP 200,https://sapl.itabirito.mg.leg.br,HTTP 200,2026-12-17 19:15:28
+Mariana,https://www.camarademariana.mg.gov.br,HTTP 200,https://sapl.mariana.mg.leg.br,ERRO DE CONEXAO,2026-12-17 19:15:30
+Matozinhos,https://www.matozinhos.mg.leg.br,HTTP 200,https://sapl.matozinhos.mg.leg.br,HTTP 200,2026-12-17 19:15:30
+Nova Lima,https://www.novalima.mg.leg.br,HTTP 200,https://sapl.novalima.mg.leg.br,HTTP 200,2026-12-17 19:15:30
+Ouro Preto,https://www.cmop.mg.gov.br,HTTP 200,https://sapl.ouropreto.mg.leg.br,ERRO DE CONEXAO,2026-12-17 19:15:36
+Piumhi,https://www.piumhi.mg.leg.br,HTTP 200,https://sapl.piumhi.mg.leg.br,HTTP 200,2026-12-17 19:15:36
+Pouso Alegre,https://www.pousoalegre.mg.leg.br,HTTP 200,https://sapl.pousoalegre.mg.leg.br,ERRO DE CONEXAO,2026-12-17 19:15:37
+Ribeirão das Neves,https://www.cmrn.mg.gov.br,HTTP 403,https://sapl.ribeiraodasneves.mg.leg.br,ERRO DE CONEXAO,2026-12-17 19:15:38
+Sabará,https://www.sabara.mg.leg.br,HTTP 200,https://sapl.sabara.mg.leg.br,HTTP 200,2026-12-17 19:15:39
+Santa Luzia,https://www.cmsantaluzia.mg.gov.br,HTTP 200,https://sapl.santaluzia.mg.leg.br,ERRO DE CONEXAO,2026-12-17 19:15:40
+Três Pontas,https://www.camaratrespontas.mg.gov.br,HTTP 200,https://sapl.trespontas.mg.leg.br,ERRO DE CONEXAO,2026-12-17 19:15:41
+Vespasiano,https://www.camaravespasiano.mg.gov.br,HTTP 200,https://sapl.vespasiano.mg.leg.br,ERRO DE CONEXAO,2026-12-17 19:15:43
+Viçosa,https://www.vicosa.mg.leg.br,HTTP 200,https://sapl.vicosa.mg.leg.br,ERRO DE CONEXAO,2026-12-17 19:15:50
