@@ -70,8 +70,8 @@ Para validar a confiabilidade do script, 5 Câmaras foram conferidas manualmente
 
 ### Limitações observadas na validação
 
-* **Bloqueio anti-bot `HTTP 403`):** o site de Ribeirão das Neves abre normalmente no navegador, indicando proteção WAF/anti-robô que bloqueia clientes HTTP simples como o `requests`.
+* **Bloqueio anti-bot** `HTTP 403`): o site de Ribeirão das Neves abre normalmente no navegador, indicando proteção WAF/anti-robô que bloqueia clientes HTTP simples como o `requests`.
 
-* **Falsos negativos em portais `ERRO DE CONEXAO`):** os portais de Ouro Preto e Santa Luzia falharam no script, mas abriram no navegador — possível efeito de bloqueio de firewall contra scripts, redirecionamento/fallback entre HTTPS e HTTP feito automaticamente pelo navegador ou instabilidade momentânea.
+* **Falsos negativos em portais** `ERRO DE CONEXAO`): os portais de Ouro Preto e Santa Luzia falharam no script, mas abriram no navegador — possível efeito de bloqueio de firewall contra scripts, redirecionamento/fallback entre HTTPS e HTTP feito automaticamente pelo navegador ou instabilidade momentânea.
 
 * **Melhorias futuras:** registrar a mensagem detalhada da exceção nos logs para diagnosticar a causa exata dos erros de conexão e avaliar ferramentas de navegação automatizada (como Playwright) para endereços protegidos por WAF.
