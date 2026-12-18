@@ -1,77 +1,45 @@
-# Verifica Câmaras (MG)
+#Verifica Câmaras MG
 
-Script em Python para verificar a disponibilidade dos sites oficiais e portais legislativos (SAPL) de 20 Câmaras Municipais de Minas Gerais e exportar o resultado em CSV.
+Programa em Python que testa o site e o portal de leis de 20 Câmaras Municipais de Minas Gerais. Ele lê o camaras.csv, tenta abrir os dois endereços de cada Câmara e grava o resultado.csv com o que aconteceu.
 
-## Como executar
+A tabela serve para a pessoa saber, antes de buscar uma lei, quais portais estão no ar. 
 
-1. Instalar as dependências:
+#Como rodar o código:
 
-   ```powershell
+No terminal, dentro da pasta do projeto:
 
-   python -m pip install -r requirements.txt
+```powershell
+python -m pip install -r requirements.txt
+python verifica_camaras.py
+python -m pytest -v
+```
 
-   ```
+A rodada espera até 10 segundos por endereço e, quando a conexão falha, tenta mais uma vez.
 
-2. Executar a verificação das 20 Câmaras:
+#Arquivos
 
-   ```powershell
+*camaras.csv: as 20 Câmaras, com as colunas nome, site e portal.São 21 linhas contando o cabeçalho.
 
-   python verifica_[camaras.py](http://camaras.py)
+*verifica_camaras.py: lê a lista, testa cada endereço e grava o resultado. Uma Câmara fora do ar não interrompe as outras.
 
-   ```
+*resultado.csv: colunas nome, site_abriu, portal_abriu, motivo_da_falha e data. Aberto fica sim. Falha fica não, com o motivo. Se os dois abrirem, o motivo fica vazio.
 
-3. Executar os testes automatizados:
+*test_verifica_camaras.py: testa a função que abre um endereço, sem percorrer a lista inteira e sem usar a internet.
 
-   ```powershell
+*requeirements.txt: as bibliotecas requests e pytest.
 
-   python -m pytest -v
+#Decisão 1: o que conta como funcionando
 
-   ```
+Contei como aberto só o código HTTP 200.
 
-## Estrutura do projeto
+O 200 é a resposta de página encontrada. O 404 é página que não existe. O 403 é o servidor recusando o pedido. Nos dois últimos o escritório não leria o conteúdo por aquele endereço, então os dois entram como não, com o código no motivo.
 
-* `camaras.csv`: lista das 20 Câmaras Municipais (nome, site e portal).
+O que essa escolha deixa de fora: o programa não lê o HTML para ver se o nome da Câmara aparece na página. Um 200 com página em branco ainda conta como sim. O requests segue o redirecionamento sozinho, então eu olho o código final, não um 301 ou 302 do meio do caminho.
 
-* `verifica_camaras.py`: script principal com tratamento de erros, timeout, retentativas, cabeçalho `User-Agent` e exportação para CSV.
+#Decisão 2: o que fazer quando o endereço falha
 
-* `relatorio.csv`: resultado da última execução com status HTTP, tipo de erro e data/hora.
+Anoto o motivo e sigo para a próxima Câmara. Não experimento outro endereço da mesma Câmara.
 
- **`test_verifica_camaras.py`*: 5 testes automatizados com* `pytest` *usando* mocks* `unittest.mock`).
+A lista do CSV é a lista que o escritório usa. Se o programa trocasse o link, a tabela esconderia que o endereço cadastrado falhou.
 
-## Decisões técnicas
-
-* **Timeout de 10 segundos `timeout=10`):** evita que servidores lentos ou sem resposta bloqueiem a execução indefinidamente.
-
-* **Retentativas com pausa `tentativas=2` e `time.sleep(1)`):** reduz falhas causadas por oscilações rápidas de rede antes de registar o endereço como indisponível.
-
-* **Tratamento específico de exceções:** separa `Timeout`, `SSLError`, `ConnectionError` e outros erros do `requests`, garantindo que uma URL fora do ar não interrompe a verificação das restantes Câmaras.
-
-* **Cabeçalho `User-Agent`:** simula um navegador comum para evitar bloqueios simples contra scripts. Na prática, esta alteração destravou o site da Câmara de Ibirité (que passou de `HTTP 406` para `HTTP 200`).
-
-* **Testes isolados com *mocks*:** os testes automatizados simulam as respostas HTTP e ignoram o `time.sleep`, garantindo execução rápida e independente da internet.
-
-## Conferência manual no navegador (amostra de 5 Câmaras)
-
-Para validar a fiabilidade do script, 5 Câmaras foram conferidas manualmente no navegador:
-
-| Câmara | Site (script) | Site (navegador) | Portal (script) | Portal (navegador) |
-
-| :--- | :--- | :--- | :--- | :--- |
-
-| Betim | Respondeu | Abriu | `ERRO DE CONEXAO` | Não abriu |
-
-| Ibirité | `HTTP 200` | Abriu | `ERRO DE CONEXAO` | Não abriu |
-
-| Ouro Preto | `HTTP 200` | Abriu | `ERRO DE CONEXAO` | Abriu |
-
-| Ribeirão das Neves | `HTTP 403` | Abriu | `ERRO DE CONEXAO` | Não abriu |
-
-| Santa Luzia | `HTTP 200` | Abriu | `ERRO DE CONEXAO` | Abriu |
-
-### Limitações observadas na validação
-
-* **Bloqueio anti-bot** `HTTP 403`): o site de Ribeirão das Neves abre normalmente no navegador, indicando proteção WAF/anti-robô que bloqueia clientes HTTP simples como o `requests`.
-
-* **Falsos negativos em portais** `ERRO DE CONEXAO`): os portais de Ouro Preto e Santa Luzia falharam no script, mas abriram no navegador — possível efeito de bloqueio de firewall contra scripts, redirecionamento automático entre HTTPS e HTTP pelo navegador ou instabilidade momentânea.
-
-* **Melhorias futuras:** registar a mensagem detalhada da exceção nos logs para diagnosticar a causa exata dos erros de ligação e avaliar ferramentas de navegação automatizada (como Playwright) para endereços protegidos por WAF.
+O que essa escolha deixa de fora: a Câmara pode publicar as leis em outro portal. Esse outro endereço não entra no resultado.

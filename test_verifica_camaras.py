@@ -1,63 +1,101 @@
 import csv
 from unittest.mock import MagicMock, patch
+
 import requests
 
 from verifica_camaras import executar_verificacao, verificar_url
 
 
-def test_verificar_url_sucesso():
+def test_itabirito_abre():
     resposta_falsa = MagicMock()
     resposta_falsa.status_code = 200
 
     with patch("verifica_camaras.requests.get", return_value=resposta_falsa):
-        resultado = verificar_url("https://exemplo.mg.leg.br")
+        abriu, motivo = verificar_url("https://www.itabirito.mg.leg.br")
 
-    assert resultado == "HTTP 200"
+    assert abriu == "sim"
+    assert motivo == ""
 
 
-def test_verificar_url_erro_conexao():
-    with patch("verifica_camaras.requests.get", side_effect=requests.exceptions.ConnectionError):
+def test_portal_betim_falha_porque_a_conexao_nao_abre():
+    with patch(
+        "verifica_camaras.requests.get",
+        side_effect=requests.exceptions.ConnectionError,
+    ):
         with patch("verifica_camaras.time.sleep"):
-            resultado = verificar_url("https://site-inexistente.mg.leg.br", tentativas=2)
+            abriu, motivo = verificar_url("https://sapl.betim.mg.leg.br", tentativas=2)
 
-    assert resultado == "ERRO DE CONEXAO"
+    assert abriu == "não"
+    assert "conexão" in motivo
+
+
+def test_pagina_que_nao_existe_falha_com_404():
+    resposta_falsa = MagicMock()
+    resposta_falsa.status_code = 404
+
+    with patch("verifica_camaras.requests.get", return_value=resposta_falsa):
+        abriu, motivo = verificar_url(
+            "https://www.itabirito.mg.leg.br/pagina-que-nao-existe"
+        )
+
+    assert abriu == "não"
+    assert "404" in motivo
 
 
 def test_verificar_url_timeout():
     with patch("verifica_camaras.requests.get", side_effect=requests.exceptions.Timeout):
         with patch("verifica_camaras.time.sleep"):
-            resultado = verificar_url("https://site-lento.mg.leg.br", tentativas=2)
+            abriu, motivo = verificar_url("https://site-lento.mg.leg.br", tentativas=2)
 
-    assert resultado == "TIMEOUT"
+    assert abriu == "não"
+    assert "tempo limite" in motivo
 
 
 def test_verificar_url_erro_ssl():
     with patch("verifica_camaras.requests.get", side_effect=requests.exceptions.SSLError):
         with patch("verifica_camaras.time.sleep"):
-            resultado = verificar_url("https://ssl-invalido.mg.leg.br", tentativas=2)
+            abriu, motivo = verificar_url("https://ssl-invalido.mg.leg.br", tentativas=2)
 
-    assert resultado == "ERRO SSL"
+    assert abriu == "não"
+    assert "SSL" in motivo
+
+
+def test_servidor_que_recusa_nao_conta_como_aberto():
+    resposta_falsa = MagicMock()
+    resposta_falsa.status_code = 403
+
+    with patch("verifica_camaras.requests.get", return_value=resposta_falsa):
+        abriu, motivo = verificar_url("https://www.cmrn.mg.gov.br")
+
+    assert abriu == "não"
+    assert "403" in motivo
 
 
 def test_executar_verificacao_gera_csv(tmp_path):
     entrada = tmp_path / "camaras_teste.csv"
-    saida = tmp_path / "relatorio_teste.csv"
+    saida = tmp_path / "resultado_teste.csv"
 
     entrada.write_text(
         "nome,site,portal\nItabirito,https://site.test,https://portal.test\n",
         encoding="utf-8",
     )
 
-    with patch("verifica_camaras.verificar_url", side_effect=["HTTP 200", "ERRO DE CONEXAO"]):
-        executar_verificacao(arquivo_entrada=str(entrada), arquivo_saida=str(saida))
+    with patch(
+        "verifica_camaras.verificar_url",
+        side_effect=[("sim", ""), ("não", "erro de conexão")],
+    ):
+        executar_verificacao(
+            arquivo_entrada=str(entrada),
+            arquivo_saida=str(saida),
+            pausa_entre_camaras=0,
+        )
 
-    assert saida.exists()
-
-    with open(saida, mode="r", encoding="utf-8") as f:
-        linhas = list(csv.DictReader(f))
+    with open(saida, mode="r", encoding="utf-8") as arquivo:
+        linhas = list(csv.DictReader(arquivo))
 
     assert len(linhas) == 1
     assert linhas[0]["nome"] == "Itabirito"
-    assert linhas[0]["status_site"] == "HTTP 200"
-    assert linhas[0]["status_portal"] == "ERRO DE CONEXAO"
-    assert linhas[0]["verificado_em"] != ""
+    assert linhas[0]["site_abriu"] == "sim"
+    assert linhas[0]["portal_abriu"] == "não"
+    assert linhas[0]["motivo_da_falha"] == "portal: erro de conexão"
+    assert linhas[0]["data"] != ""

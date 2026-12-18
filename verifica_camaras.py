@@ -1,6 +1,7 @@
 import csv
 import time
 from datetime import datetime
+
 import requests
 
 HEADERS = {
@@ -12,60 +13,88 @@ HEADERS = {
 }
 
 
+def motivo_http(codigo):
+    if codigo == 404:
+        return "a página não existe (404)"
+    if codigo == 403:
+        return "o servidor recusou o pedido (403)"
+    return f"respondeu com o código {codigo}"
+
+
 def verificar_url(url, timeout=10, tentativas=2):
+    """Tenta abrir um endereço. Devolve ('sim', '') ou ('não', motivo)."""
+    motivo = "erro desconhecido"
+
     for tentativa in range(1, tentativas + 1):
         try:
             resposta = requests.get(url, headers=HEADERS, timeout=timeout)
-            return f"HTTP {resposta.status_code}"
+            if resposta.status_code == 200:
+                return "sim", ""
+            return "não", motivo_http(resposta.status_code)
         except requests.exceptions.Timeout:
-            erro = "TIMEOUT"
+            motivo = "o servidor não respondeu no tempo limite"
         except requests.exceptions.SSLError:
-            erro = "ERRO SSL"
+            motivo = "erro de certificado SSL"
         except requests.exceptions.ConnectionError:
-            erro = "ERRO DE CONEXAO"
-        except requests.exceptions.RequestException as e:
-            erro = f"ERRO ({type(e).__name__})"
+            motivo = "erro de conexão"
+        except requests.exceptions.RequestException as erro:
+            motivo = f"erro inesperado ({type(erro).__name__})"
 
         if tentativa < tentativas:
             time.sleep(1)
 
-    return erro
+    return "não", motivo
 
 
-def executar_verificacao(arquivo_entrada="camaras.csv", arquivo_saida="relatorio.csv"):
+def executar_verificacao(
+    arquivo_entrada="camaras.csv",
+    arquivo_saida="resultado.csv",
+    pausa_entre_camaras=1,
+):
+    with open(arquivo_entrada, mode="r", encoding="utf-8") as arquivo:
+        camaras = list(csv.DictReader(arquivo))
+
     resultados = []
 
-    with open(arquivo_entrada, mode="r", encoding="utf-8") as arquivo:
-        leitor = csv.DictReader(arquivo)
-        for linha in leitor:
-            nome = linha["nome"]
-            site = linha["site"]
-            portal = linha["portal"]
+    for indice, linha in enumerate(camaras):
+        if indice > 0 and pausa_entre_camaras:
+            time.sleep(pausa_entre_camaras)
 
-            status_site = verificar_url(site)
-            status_portal = verificar_url(portal)
-            agora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        nome = linha["nome"]
+        site_abriu, motivo_site = verificar_url(linha["site"])
+        portal_abriu, motivo_portal = verificar_url(linha["portal"])
 
-            print(f"{nome} | site: {status_site} | portal: {status_portal}")
+        partes = []
+        if site_abriu != "sim":
+            partes.append(f"site: {motivo_site}")
+        if portal_abriu != "sim":
+            partes.append(f"portal: {motivo_portal}")
+        motivo_da_falha = "; ".join(partes)
 
-            resultados.append({
+        data = datetime.now().strftime("%d/%m/%Y %H:%M")
+        print(
+            f"{nome} | site: {site_abriu} | portal: {portal_abriu}"
+            f" | {motivo_da_falha or 'ok'}"
+        )
+
+        resultados.append(
+            {
                 "nome": nome,
-                "site": site,
-                "status_site": status_site,
-                "portal": portal,
-                "status_portal": status_portal,
-                "verificado_em": agora,
-            })
+                "site_abriu": site_abriu,
+                "portal_abriu": portal_abriu,
+                "motivo_da_falha": motivo_da_falha,
+                "data": data,
+            }
+        )
 
-    colunas = ["nome", "site", "status_site", "portal", "status_portal", "verificado_em"]
+    colunas = ["nome", "site_abriu", "portal_abriu", "motivo_da_falha", "data"]
     with open(arquivo_saida, mode="w", encoding="utf-8", newline="") as saida:
         escritor = csv.DictWriter(saida, fieldnames=colunas)
         escritor.writeheader()
         escritor.writerows(resultados)
 
-    print(f"\nRelatorio salvo em '{arquivo_saida}' ({len(resultados)} Camaras verificadas).")
+    print(f"\nResultado salvo em '{arquivo_saida}' ({len(resultados)} Câmaras).")
 
 
 if __name__ == "__main__":
     executar_verificacao()
-
