@@ -1,45 +1,97 @@
-#Verifica Câmaras MG
+# Verifica Câmaras MG
 
-Programa em Python que testa o site e o portal de leis de 20 Câmaras Municipais de Minas Gerais. Ele lê o camaras.csv, tenta abrir os dois endereços de cada Câmara e grava o resultado.csv com o que aconteceu.
+Script em Python que verifica se o site oficial e o portal (SAPL/transparência) de 20 Câmaras Municipais de Minas Gerais estão no ar e salva o resultado em uma planilha CSV.
 
-A tabela serve para a pessoa saber, antes de buscar uma lei, quais portais estão no ar. 
+## Arquivos do projeto
 
-#Como rodar o código:
+- `camaras.csv`: lista das 20 Câmaras com nome, endereço do site e endereço do portal.
 
-No terminal, dentro da pasta do projeto:
+- `verifica_camaras.py`: programa principal que faz as requisições, trata os erros e gera o arquivo de saída.
+
+- `resultado.csv`: resultado da última execução, com data/hora, status de cada endereço e o motivo das falhas.
+
+- `test_verifica_camaras.py`: testes automatizados que validam a lógica do programa.
+
+## Como executar
+
+1. Instale as dependências (se ainda não tiver):
+
+   ```powershell
+
+   pip install requests pytest
+
+   ```
+
+2. No PowerShell, dentro da pasta do projeto, execute:
+
+   ```powershell
+
+   python verifica_[camaras.py](http://camaras.py)
+
+   ```
+
+3. Ao final, o programa salva os resultados atualizados em `resultado.csv`.
+
+## Como rodar os testes
+
+No PowerShell, dentro da pasta do projeto, execute:
 
 ```powershell
-python -m pip install -r requirements.txt
-python verifica_camaras.py
-python -m pytest -v
+
+python -m pytest
+
 ```
 
-A rodada espera até 10 segundos por endereço e, quando a conexão falha, tenta mais uma vez.
+Os **10 testes automatizados** usam simulações `unittest.mock`) para validar se o programa trata corretamente respostas `200`, `403`, `404`, `500`, tempo limite, erro de SSL, erro de conexão, erro de DNS e a geração do arquivo `resultado.csv`, sem depender de acesso real à internet.
 
-#Arquivos
+## Como o programa classifica os resultados
 
-*camaras.csv: as 20 Câmaras, com as colunas nome, site e portal.São 21 linhas contando o cabeçalho.
+- *`sim`**: o endereço respondeu com código HTTP `200`.
 
-*verifica_camaras.py: lê a lista, testa cada endereço e grava o resultado. Uma Câmara fora do ar não interrompe as outras.
+- *`não` — `endereço não existe (erro de DNS)`**: o domínio não foi encontrado; o programa não repete o pedido.
 
-*resultado.csv: colunas nome, site_abriu, portal_abriu, motivo_da_falha e data. Aberto fica sim. Falha fica não, com o motivo. Se os dois abrirem, o motivo fica vazio.
+- *`não` — `erro de conexão`**: o endereço existe, mas a conexão foi recusada ou interrompida (faz segunda tentativa após 1 segundo).
 
-*test_verifica_camaras.py: testa a função que abre um endereço, sem percorrer a lista inteira e sem usar a internet.
+- *`não` — `o servidor não respondeu no tempo limite`**: passou de 10 segundos sem resposta (faz segunda tentativa após 1 segundo).
 
-*requeirements.txt: as bibliotecas requests e pytest.
+- *`não` — `erro de certificado SSL`**: problema no certificado HTTPS do site (faz segunda tentativa após 1 segundo).
 
-#Decisão 1: o que conta como funcionando
+- *`não` — `o servidor recusou o pedido (403)`**: acesso bloqueado pelo servidor (sem segunda tentativa).
 
-Contei como aberto só o código HTTP 200.
+- *`não` — `a página não existe (404)`**: página não encontrada (sem segunda tentativa).
 
-O 200 é a resposta de página encontrada. O 404 é página que não existe. O 403 é o servidor recusando o pedido. Nos dois últimos o escritório não leria o conteúdo por aquele endereço, então os dois entram como não, com o código no motivo.
+- *`não` — `erro interno no servidor (500)`** (ou outro código `5xx`): instabilidade no servidor (faz segunda tentativa após 1 segundo).
 
-O que essa escolha deixa de fora: o programa não lê o HTML para ver se o nome da Câmara aparece na página. Um 200 com página em branco ainda conta como sim. O requests segue o redirecionamento sozinho, então eu olho o código final, não um 301 ou 302 do meio do caminho.
+## Decisões tomadas
 
-#Decisão 2: o que fazer quando o endereço falha
+### Decisão 1: Limite de tempo (timeout) de 10 segundos por requisição
 
-Anoto o motivo e sigo para a próxima Câmara. Não experimento outro endereço da mesma Câmara.
+- **Escolha:** Definir um tempo limite de 10 segundos `timeout=10`) para cada tentativa de acesso a um site ou portal.
 
-A lista do CSV é a lista que o escritório usa. Se o programa trocasse o link, a tabela esconderia que o endereço cadastrado falhou.
+- **Motivo:** Evitar que o script fique travado esperando indefinidamente por um servidor fora do ar ou muito lento, garantindo que a verificação das 20 Câmaras termine em tempo previsível, mas dando margem suficiente para sites públicos mais lentos carregarem.
 
-O que essa escolha deixa de fora: a Câmara pode publicar as leis em outro portal. Esse outro endereço não entra no resultado.
+- **O que fica de fora:** Se algum site estiver funcionando normalmente, mas demorar mais de 10 segundos para responder, ele será registrado como falha de tempo limite.
+
+### Decisão 2: Segunda tentativa com pausa de 1 segundo em falhas temporárias e pausa entre Câmaras
+
+- **Escolha:** Fazer até 2 tentativas (com pausa de 1 segundo entre elas) quando ocorrem falhas de rede que podem ser momentâneas (tempo limite, erro de conexão ou erro de SSL), além de esperar 1 segundo entre uma Câmara e outra. Em erros definitivos — como página inexistente `404`) ou endereço que não existe (erro de DNS) — o programa não repete o pedido.
+
+- **Motivo:** Reduzir falsos negativos causados por oscilações rápidas de rede, sem desperdiçar tempo tentando de novo endereços que não existem e sem sobrecarregar os servidores públicos com requisições seguidas.
+
+- **O que fica de fora:** Instabilidades que durem mais de alguns segundos ainda serão registradas como falha, e o tempo total de execução aumenta um pouco por causa das pausas.
+
+### Decisão 3: Enviar cabeçalho User-Agent simulando o navegador Chrome
+
+- **Escolha:** Configurar as requisições HTTP com o cabeçalho `User-Agent` de um navegador Chrome comum, em vez de usar o identificador padrão da biblioteca `requests`.
+
+- **Motivo:** Alguns sites bloqueiam automaticamente acessos feitos por scripts em Python. Na prática, essa mudança fez o site da Câmara de Ibirité deixar de recusar o pedido e passar a abrir normalmente `200`), assim como acontece no navegador.
+
+- **O que fica de fora:** Essa solução vence apenas filtros simples. Sites com proteção anti-bot mais forte (como o de Ribeirão das Neves, que continuou retornando `403`) seguem bloqueando o script, e o programa deixa de se identificar explicitamente como um robô para o servidor.
+
+### Decisão 4: Política de segunda tentativa para códigos HTTP 403 e 500
+
+- **Escolha:** Fazer uma segunda tentativa (após 1 segundo de pausa) quando o servidor responder com erro `500` ou qualquer código da família `5xx`, mas não repetir o pedido quando a resposta for `403`.
+
+- **Motivo:** Erros `5005xx` costumam indicar uma instabilidade ou sobrecarga momentânea no servidor, então uma segunda tentativa pode recuperar o acesso. Já o `403` significa que o servidor recebeu o pedido e bloqueou de propósito — tentar de novo 1 segundo depois só desperdiça tempo sem mudar a regra de bloqueio.
+
+- **O que fica de fora:** Se uma instabilidade `5xx` durar mais de 1 segundo, a segunda tentativa ainda vai registrar falha. E se um `403` for causado por um limite temporário que só libera depois de vários minutos, o script também não aguarda para tentar de novo.

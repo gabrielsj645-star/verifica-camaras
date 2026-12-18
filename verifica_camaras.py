@@ -18,7 +18,21 @@ def motivo_http(codigo):
         return "a página não existe (404)"
     if codigo == 403:
         return "o servidor recusou o pedido (403)"
+    if codigo == 500:
+        return "erro interno no servidor (500)"
     return f"respondeu com o código {codigo}"
+
+
+def eh_erro_dns(erro):
+    texto = str(erro).lower()
+    sinais_dns = (
+        "nameresolutionerror",
+        "failed to resolve",
+        "getaddrinfo failed",
+        "name or service not known",
+        "nodename nor servname provided",
+    )
+    return any(sinal in texto for sinal in sinais_dns)
 
 
 def verificar_url(url, timeout=10, tentativas=2):
@@ -30,12 +44,17 @@ def verificar_url(url, timeout=10, tentativas=2):
             resposta = requests.get(url, headers=HEADERS, timeout=timeout)
             if resposta.status_code == 200:
                 return "sim", ""
-            return "não", motivo_http(resposta.status_code)
+            if resposta.status_code >= 500:
+                motivo = motivo_http(resposta.status_code)
+            else:
+                return "não", motivo_http(resposta.status_code)
         except requests.exceptions.Timeout:
             motivo = "o servidor não respondeu no tempo limite"
         except requests.exceptions.SSLError:
             motivo = "erro de certificado SSL"
-        except requests.exceptions.ConnectionError:
+        except requests.exceptions.ConnectionError as erro:
+            if eh_erro_dns(erro):
+                return "não", "endereço não existe (erro de DNS)"
             motivo = "erro de conexão"
         except requests.exceptions.RequestException as erro:
             motivo = f"erro inesperado ({type(erro).__name__})"
