@@ -4,6 +4,8 @@ from datetime import datetime
 
 import requests
 
+from busca_documentos import gerar_documentos_csv
+
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -117,3 +119,4 @@ def executar_verificacao(
 
 if __name__ == "__main__":
     executar_verificacao()
+    gerar_documentos_csv("camaras.csv", "resultado.csv", "documentos.csv")
