@@ -84,5 +84,3 @@ python -m pytest
 ## Conferência manual
 
 Eu conferi 3 Câmaras à mão no navegador (Divinópolis, Bom Despacho e Nova Lima) e os resultados bateram com o `documentos.csv`.
-
-`linha de teste quebrada`
