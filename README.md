@@ -43,6 +43,10 @@ python -m pytest
 
 ### Busca da Lei Orgânica e do Regimento Interno
 
+- **Quando o arquivo do texto retorna 404:** eu decidi marcar como `não` (em vez de `não deu para saber`) quando o documento tem link de arquivo no portal, mas o endereço retorna erro HTTP 404. Fiz isso porque o 404 indica que o arquivo não existe mais ou o link está quebrado no próprio portal — ou seja, o texto não está disponível para leitura, diferente de uma falha temporária de rede ou de servidor. O que fica de fora são eventuais casos em que o portal retorne 404 por um erro momentâneo de configuração.
+
+
+
 - **O que conta como publicado:** eu decidi só marcar `sim` quando o documento tem um arquivo anexado no portal e esse arquivo abre de verdade. Fiz isso porque não adianta o título da lei aparecer cadastrado se ninguém consegue abrir o texto para ler. O que fica de fora são documentos cadastrados sem arquivo anexado ou com o arquivo fora do ar.
 - **Quando a busca traz vários documentos ou nenhum:** eu decidi procurar primeiro pela categoria exata da norma (pulando emendas), porque assim o programa acha o texto completo da lei em vez de pegar uma alteração pequena e solta. Se não achar nada ou o arquivo não abrir, ele procura pelo título e pela descrição do documento (dando preferência a Resoluções no Regimento Interno e ignorando textos que só citam a lei ou falam de outros órgãos), porque algumas Câmaras cadastram a Lei Orgânica ou o Regimento em categorias diferentes. Se aparecer mais de uma versão que abre, eu fico com a primeira; se não encontrar nada, marco `não` com o motivo na observação (e `não deu para saber` se o portal falhar no meio). O que fica de fora são documentos cadastrados com nomes diferentes ou sem essas palavras na descrição.
 
