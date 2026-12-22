@@ -73,13 +73,13 @@ def proxima_pagina(dados):
 
 
 def descrever_erro(erro):
-    if isinstance(erro, requests.Timeout):
+    if isinstance(erro, requests.exceptions.Timeout):
         return "tempo limite esgotado"
-    if isinstance(erro, requests.SSLError):
+    if isinstance(erro, requests.exceptions.SSLError):
         return "erro de certificado SSL"
-    if isinstance(erro, requests.ConnectionError):
+    if isinstance(erro, requests.exceptions.ConnectionError):
         return "erro de conexão"
-    if isinstance(erro, requests.HTTPError) and erro.response is not None:
+    if isinstance(erro, requests.exceptions.HTTPError) and erro.response is not None:
         return f"HTTP {erro.response.status_code}"
     if isinstance(erro, ValueError):
         return "API não retornou JSON válido"
@@ -123,9 +123,11 @@ def verificar_texto_integral(url_portal, norma):
         with requests.get(url_arquivo, headers=HEADERS, timeout=10, stream=True) as resposta:
             if resposta.status_code == 200:
                 return True, ""
-            return False, f"arquivo de texto não abriu (HTTP {resposta.status_code})"
+            if resposta.status_code in (404, 410):
+                return False, f"arquivo de texto não encontrado (HTTP {resposta.status_code})"
+            return None, f"arquivo de texto não abriu (HTTP {resposta.status_code})"
     except requests.RequestException as erro:
-        return False, f"arquivo de texto não abriu ({descrever_erro(erro)})"
+        return None, f"arquivo de texto não abriu ({descrever_erro(erro)})"
 
 
 def obter_tipos_norma(url_portal):
@@ -202,15 +204,19 @@ def buscar_lei_organica(url_portal, tipos):
 
     url_normas = f"{url_portal}/api/norma/normajuridica/"
     motivo_sem_arquivo = None
+    motivo_indeterminado = None
 
     if id_tipo is not None:
         time.sleep(1)
         dados = pedir_json(url_normas, params={"tipo": id_tipo})
         for norma in dados.get("results", []):
             abriu, motivo = verificar_texto_integral(url_portal, norma)
-            if abriu:
+            if abriu is True:
                 return "sim", f"{url_portal}/norma/{norma['id']}", formatar_norma(norma)
-            if motivo_sem_arquivo is None:
+            if abriu is None:
+                if motivo_indeterminado is None:
+                    motivo_indeterminado = motivo
+            elif motivo_sem_arquivo is None:
                 motivo_sem_arquivo = motivo
 
     for termo in ("lei orgânica", "lei organica"):
@@ -242,9 +248,12 @@ def buscar_lei_organica(url_portal, tipos):
                     continue
 
                 abriu, motivo = verificar_texto_integral(url_portal, norma)
-                if abriu:
+                if abriu is True:
                     return "sim", f"{url_portal}/norma/{norma['id']}", formatar_norma(norma)
-                if motivo_sem_arquivo is None:
+                if abriu is None:
+                    if motivo_indeterminado is None:
+                        motivo_indeterminado = motivo
+                elif motivo_sem_arquivo is None:
                     motivo_sem_arquivo = motivo
 
             if not proxima_pagina(dados):
@@ -253,6 +262,8 @@ def buscar_lei_organica(url_portal, tipos):
         if encontrou_no_termo:
             break
 
+    if motivo_indeterminado is not None:
+        return "não deu para saber", "", motivo_indeterminado
     return "não", "", motivo_sem_arquivo or "nada encontrado"
 
 
@@ -279,15 +290,19 @@ def buscar_regimento_interno(url_portal, tipos):
 
     url_normas = f"{url_portal}/api/norma/normajuridica/"
     motivo_sem_arquivo = None
+    motivo_indeterminado = None
 
     if id_tipo is not None:
         time.sleep(1)
         dados = pedir_json(url_normas, params={"tipo": id_tipo})
         for norma in dados.get("results", []):
             abriu, motivo = verificar_texto_integral(url_portal, norma)
-            if abriu:
+            if abriu is True:
                 return "sim", f"{url_portal}/norma/{norma['id']}", formatar_norma(norma)
-            if motivo_sem_arquivo is None:
+            if abriu is None:
+                if motivo_indeterminado is None:
+                    motivo_indeterminado = motivo
+            elif motivo_sem_arquivo is None:
                 motivo_sem_arquivo = motivo
 
     tentativas = []
@@ -326,14 +341,19 @@ def buscar_regimento_interno(url_portal, tipos):
                     continue
 
                 abriu, motivo = verificar_texto_integral(url_portal, norma)
-                if abriu:
+                if abriu is True:
                     return "sim", f"{url_portal}/norma/{norma['id']}", formatar_norma(norma)
-                if motivo_sem_arquivo is None:
+                if abriu is None:
+                    if motivo_indeterminado is None:
+                        motivo_indeterminado = motivo
+                elif motivo_sem_arquivo is None:
                     motivo_sem_arquivo = motivo
 
             if not proxima_pagina(dados):
                 break
 
+    if motivo_indeterminado is not None:
+        return "não deu para saber", "", motivo_indeterminado
     return "não", "", motivo_sem_arquivo or "nada encontrado"
 
 
@@ -348,71 +368,9 @@ def carregar_status_portais(caminho_resultado):
 
 def gerar_documentos_csv(caminho_camaras, caminho_resultado, caminho_saida):
     status_portais = carregar_status_portais(caminho_resultado)
-    linhas_saida = []
 
     with open(caminho_camaras, mode="r", encoding="utf-8-sig", newline="") as arquivo:
         camaras = list(csv.DictReader(arquivo))
-
-    for camara in camaras:
-        nome = camara["nome"].strip()
-        portal = camara["portal"].strip().rstrip("/")
-        portal_abriu = status_portais.get(nome, "não")
-
-        if portal_abriu != "sim":
-            continue
-
-        print(f"\nConsultando {nome}...")
-        lei_organica, link_lo, detalhe_lo = "não", "", ""
-        regimento, link_ri, detalhe_ri = "não", "", ""
-        observacoes = []
-
-        try:
-            tipos = obter_tipos_norma(portal)
-        except (requests.RequestException, ValueError) as erro:
-            lei_organica = "não deu para saber"
-            regimento = "não deu para saber"
-            observacoes.append(f"erro ao acessar API: {descrever_erro(erro)}")
-            tipos = None
-
-        if tipos is not None:
-            try:
-                lei_organica, link_lo, detalhe_lo = buscar_lei_organica(portal, tipos)
-                if lei_organica == "não":
-                    observacoes.append(f"lei orgânica: {detalhe_lo}")
-            except (requests.RequestException, ValueError, KeyError) as erro:
-                lei_organica = "não deu para saber"
-                observacoes.append(f"lei orgânica: {descrever_erro(erro)}")
-
-            try:
-                regimento, link_ri, detalhe_ri = buscar_regimento_interno(portal, tipos)
-                if regimento == "não":
-                    observacoes.append(f"regimento: {detalhe_ri}")
-            except (requests.RequestException, ValueError, KeyError) as erro:
-                regimento = "não deu para saber"
-                observacoes.append(f"regimento: {descrever_erro(erro)}")
-
-        print(f"  Lei Orgânica: {lei_organica} | {link_lo}")
-        if detalhe_lo:
-            print(f"    -> {detalhe_lo}")
-        print(f"  Regimento Interno: {regimento} | {link_ri}")
-        if detalhe_ri:
-            print(f"    -> {detalhe_ri}")
-        if observacoes:
-            print(f"  Observação: {'; '.join(observacoes)}")
-
-        linhas_saida.append(
-            {
-                "nome": nome,
-                "lei_organica": lei_organica,
-                "link_lei_organica": link_lo,
-                "regimento": regimento,
-                "link_regimento": link_ri,
-                "observacao": "; ".join(observacoes),
-                "data": datetime.now().strftime("%d/%m/%Y"),
-            }
-        )
-
-        time.sleep(1)
 
     colunas = [
         "nome",
@@ -423,13 +381,77 @@ def gerar_documentos_csv(caminho_camaras, caminho_resultado, caminho_saida):
         "observacao",
         "data",
     ]
+    total_salvo = 0
 
     with open(caminho_saida, mode="w", encoding="utf-8", newline="") as arquivo:
         escritor = csv.DictWriter(arquivo, fieldnames=colunas)
         escritor.writeheader()
-        escritor.writerows(linhas_saida)
+        arquivo.flush()
 
-    print(f"\nArquivo salvo em: {caminho_saida} ({len(linhas_saida)} Câmaras).")
+        for camara in camaras:
+            nome = camara["nome"].strip()
+            portal = camara["portal"].strip().rstrip("/")
+            portal_abriu = status_portais.get(nome, "não")
+
+            if portal_abriu != "sim":
+                continue
+
+            print(f"\nConsultando {nome}...")
+            lei_organica, link_lo, detalhe_lo = "não", "", ""
+            regimento, link_ri, detalhe_ri = "não", "", ""
+            observacoes = []
+
+            try:
+                tipos = obter_tipos_norma(portal)
+            except (requests.RequestException, ValueError) as erro:
+                lei_organica = "não deu para saber"
+                regimento = "não deu para saber"
+                observacoes.append(f"erro ao acessar API: {descrever_erro(erro)}")
+                tipos = None
+
+            if tipos is not None:
+                try:
+                    lei_organica, link_lo, detalhe_lo = buscar_lei_organica(portal, tipos)
+                    if lei_organica in ("não", "não deu para saber"):
+                        observacoes.append(f"lei orgânica: {detalhe_lo}")
+                except (requests.RequestException, ValueError, KeyError) as erro:
+                    lei_organica = "não deu para saber"
+                    observacoes.append(f"lei orgânica: {descrever_erro(erro)}")
+
+                try:
+                    regimento, link_ri, detalhe_ri = buscar_regimento_interno(portal, tipos)
+                    if regimento in ("não", "não deu para saber"):
+                        observacoes.append(f"regimento: {detalhe_ri}")
+                except (requests.RequestException, ValueError, KeyError) as erro:
+                    regimento = "não deu para saber"
+                    observacoes.append(f"regimento: {descrever_erro(erro)}")
+
+            print(f"  Lei Orgânica: {lei_organica} | {link_lo}")
+            if detalhe_lo:
+                print(f"    -> {detalhe_lo}")
+            print(f"  Regimento Interno: {regimento} | {link_ri}")
+            if detalhe_ri:
+                print(f"    -> {detalhe_ri}")
+            if observacoes:
+                print(f"  Observação: {'; '.join(observacoes)}")
+
+            escritor.writerow(
+                {
+                    "nome": nome,
+                    "lei_organica": lei_organica,
+                    "link_lei_organica": link_lo,
+                    "regimento": regimento,
+                    "link_regimento": link_ri,
+                    "observacao": "; ".join(observacoes),
+                    "data": datetime.now().strftime("%d/%m/%Y"),
+                }
+            )
+            arquivo.flush()
+            total_salvo += 1
+
+            time.sleep(1)
+
+    print(f"\nArquivo salvo em: {caminho_saida} ({total_salvo} Câmaras).")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@ import csv
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import requests
 
@@ -294,6 +294,137 @@ class TestBuscaDocumentos(unittest.TestCase):
         self.assertEqual(linhas[0]["lei_organica"], "sim")
         self.assertEqual(linhas[0]["regimento"], "não deu para saber")
         self.assertEqual(linhas[0]["observacao"], "regimento: tempo limite esgotado")
+
+    @patch("busca_documentos.time.sleep", return_value=None)
+    @patch("busca_documentos.buscar_regimento_interno")
+    @patch("busca_documentos.buscar_lei_organica")
+    @patch("busca_documentos.obter_tipos_norma")
+    def test_erro1_camara_com_503_nao_derruba_a_proxima(
+        self, mock_tipos, mock_lo, mock_ri, _mock_sleep
+    ):
+        resposta_503 = requests.Response()
+        resposta_503.status_code = 503
+        erro_503 = requests.HTTPError("503 Server Error", response=resposta_503)
+
+        mock_tipos.side_effect = [[], erro_503, []]
+        mock_lo.return_value = ("sim", "https://sapl.exemplo.mg.leg.br/norma/1", "LO")
+        mock_ri.return_value = ("sim", "https://sapl.exemplo.mg.leg.br/norma/2", "RI")
+
+        with tempfile.TemporaryDirectory() as pasta_temp:
+            pasta = Path(pasta_temp)
+            caminho_camaras = pasta / "camaras.csv"
+            caminho_resultado = pasta / "resultado.csv"
+            caminho_saida = pasta / "documentos.csv"
+
+            caminho_camaras.write_text(
+                "nome,site,portal\n"
+                "Bom Despacho,https://www.bomdespacho.mg.leg.br,https://sapl.bomdespacho.mg.leg.br\n"
+                "Divinópolis,https://www.divinopolis.mg.leg.br,https://sapl.divinopolis.mg.leg.br\n"
+                "Piumhi,https://www.piumhi.mg.leg.br,https://sapl.piumhi.mg.leg.br\n",
+                encoding="utf-8",
+            )
+            caminho_resultado.write_text(
+                "nome,site_abriu,portal_abriu,motivo_da_falha,data\n"
+                "Bom Despacho,sim,sim,,22/12/2026 12:00\n"
+                "Divinópolis,sim,sim,,22/12/2026 12:00\n"
+                "Piumhi,sim,sim,,22/12/2026 12:00\n",
+                encoding="utf-8",
+            )
+
+            busca_documentos.gerar_documentos_csv(
+                str(caminho_camaras), str(caminho_resultado), str(caminho_saida)
+            )
+
+            with open(caminho_saida, mode="r", encoding="utf-8", newline="") as arquivo:
+                linhas = list(csv.DictReader(arquivo))
+
+        self.assertEqual(mock_tipos.call_count, 3)
+        self.assertEqual(len(linhas), 3)
+        self.assertEqual(linhas[1]["nome"], "Divinópolis")
+        self.assertEqual(linhas[1]["lei_organica"], "não deu para saber")
+        self.assertEqual(linhas[1]["regimento"], "não deu para saber")
+        self.assertIn("503", linhas[1]["observacao"])
+        self.assertEqual(linhas[2]["nome"], "Piumhi")
+        self.assertEqual(linhas[2]["lei_organica"], "sim")
+        self.assertEqual(linhas[2]["regimento"], "sim")
+
+    @patch("busca_documentos.time.sleep", return_value=None)
+    @patch("busca_documentos.buscar_regimento_interno")
+    @patch("busca_documentos.buscar_lei_organica")
+    @patch("busca_documentos.obter_tipos_norma")
+    def test_erro2_rodada_interrompida_mantem_camaras_ja_lidas_no_arquivo(
+        self, mock_tipos, mock_lo, mock_ri, _mock_sleep
+    ):
+        mock_tipos.side_effect = [[], [], KeyboardInterrupt()]
+        mock_lo.return_value = ("sim", "https://sapl.exemplo.mg.leg.br/norma/1", "LO")
+        mock_ri.return_value = ("sim", "https://sapl.exemplo.mg.leg.br/norma/2", "RI")
+
+        with tempfile.TemporaryDirectory() as pasta_temp:
+            pasta = Path(pasta_temp)
+            caminho_camaras = pasta / "camaras.csv"
+            caminho_resultado = pasta / "resultado.csv"
+            caminho_saida = pasta / "documentos.csv"
+
+            caminho_camaras.write_text(
+                "nome,site,portal\n"
+                "Bom Despacho,https://www.bomdespacho.mg.leg.br,https://sapl.bomdespacho.mg.leg.br\n"
+                "Divinópolis,https://www.divinopolis.mg.leg.br,https://sapl.divinopolis.mg.leg.br\n"
+                "Piumhi,https://www.piumhi.mg.leg.br,https://sapl.piumhi.mg.leg.br\n",
+                encoding="utf-8",
+            )
+            caminho_resultado.write_text(
+                "nome,site_abriu,portal_abriu,motivo_da_falha,data\n"
+                "Bom Despacho,sim,sim,,22/12/2026 12:00\n"
+                "Divinópolis,sim,sim,,22/12/2026 12:00\n"
+                "Piumhi,sim,sim,,22/12/2026 12:00\n",
+                encoding="utf-8",
+            )
+
+            with self.assertRaises(KeyboardInterrupt):
+                busca_documentos.gerar_documentos_csv(
+                    str(caminho_camaras), str(caminho_resultado), str(caminho_saida)
+                )
+
+            self.assertTrue(caminho_saida.exists())
+            with open(caminho_saida, mode="r", encoding="utf-8", newline="") as arquivo:
+                linhas = list(csv.DictReader(arquivo))
+
+        self.assertEqual([linha["nome"] for linha in linhas], ["Bom Despacho", "Divinópolis"])
+
+    @patch("busca_documentos.time.sleep", return_value=None)
+    @patch("busca_documentos.requests.get")
+    @patch("busca_documentos.pedir_json")
+    def test_erro3_arquivo_de_texto_com_503_vira_nao_deu_para_saber(
+        self, mock_pedir_json, mock_get, _mock_sleep
+    ):
+        tipos = [{"id": 7, "descricao": "Lei Orgânica"}]
+        mock_pedir_json.side_effect = [
+            {
+                "results": [
+                    {
+                        "id": 1865,
+                        "__str__": "Lei Orgânica nº 1, de 1998",
+                        "ementa": "Lei Orgânica Municipal",
+                        "texto_integral": "https://sapl.exemplo.mg.leg.br/media/lo.pdf",
+                    }
+                ]
+            },
+            {"results": [], "pagination": {"links": {"next": None}}},
+            {"results": [], "pagination": {"links": {"next": None}}},
+        ]
+
+        resposta_503 = MagicMock()
+        resposta_503.status_code = 503
+        resposta_503.__enter__.return_value = resposta_503
+        mock_get.return_value = resposta_503
+
+        encontrou, link, motivo = busca_documentos.buscar_lei_organica(
+            "https://sapl.exemplo.mg.leg.br", tipos
+        )
+
+        self.assertEqual(encontrou, "não deu para saber")
+        self.assertEqual(link, "")
+        self.assertIn("503", motivo)
 
 
 if __name__ == "__main__":

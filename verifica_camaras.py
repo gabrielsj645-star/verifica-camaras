@@ -75,46 +75,48 @@ def executar_verificacao(
     with open(arquivo_entrada, mode="r", encoding="utf-8") as arquivo:
         camaras = list(csv.DictReader(arquivo))
 
-    resultados = []
-
-    for indice, linha in enumerate(camaras):
-        if indice > 0 and pausa_entre_camaras:
-            time.sleep(pausa_entre_camaras)
-
-        nome = linha["nome"]
-        site_abriu, motivo_site = verificar_url(linha["site"])
-        portal_abriu, motivo_portal = verificar_url(linha["portal"])
-
-        partes = []
-        if site_abriu != "sim":
-            partes.append(f"site: {motivo_site}")
-        if portal_abriu != "sim":
-            partes.append(f"portal: {motivo_portal}")
-        motivo_da_falha = "; ".join(partes)
-
-        data = datetime.now().strftime("%d/%m/%Y %H:%M")
-        print(
-            f"{nome} | site: {site_abriu} | portal: {portal_abriu}"
-            f" | {motivo_da_falha or 'ok'}"
-        )
-
-        resultados.append(
-            {
-                "nome": nome,
-                "site_abriu": site_abriu,
-                "portal_abriu": portal_abriu,
-                "motivo_da_falha": motivo_da_falha,
-                "data": data,
-            }
-        )
-
     colunas = ["nome", "site_abriu", "portal_abriu", "motivo_da_falha", "data"]
+    total_salvo = 0
+
     with open(arquivo_saida, mode="w", encoding="utf-8", newline="") as saida:
         escritor = csv.DictWriter(saida, fieldnames=colunas)
         escritor.writeheader()
-        escritor.writerows(resultados)
+        saida.flush()
 
-    print(f"\nResultado salvo em '{arquivo_saida}' ({len(resultados)} Câmaras).")
+        for indice, linha in enumerate(camaras):
+            if indice > 0 and pausa_entre_camaras:
+                time.sleep(pausa_entre_camaras)
+
+            nome = linha["nome"]
+            site_abriu, motivo_site = verificar_url(linha["site"])
+            portal_abriu, motivo_portal = verificar_url(linha["portal"])
+
+            partes = []
+            if site_abriu != "sim":
+                partes.append(f"site: {motivo_site}")
+            if portal_abriu != "sim":
+                partes.append(f"portal: {motivo_portal}")
+            motivo_da_falha = "; ".join(partes)
+
+            data = datetime.now().strftime("%d/%m/%Y %H:%M")
+            print(
+                f"{nome} | site: {site_abriu} | portal: {portal_abriu}"
+                f" | {motivo_da_falha or 'ok'}"
+            )
+
+            escritor.writerow(
+                {
+                    "nome": nome,
+                    "site_abriu": site_abriu,
+                    "portal_abriu": portal_abriu,
+                    "motivo_da_falha": motivo_da_falha,
+                    "data": data,
+                }
+            )
+            saida.flush()
+            total_salvo += 1
+
+    print(f"\nResultado salvo em '{arquivo_saida}' ({total_salvo} Câmaras).")
 
 
 if __name__ == "__main__":
