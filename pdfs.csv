@@ -1,0 +1,15 @@
+nome,documento,link_pdf,arquivo,megabytes,paginas,tem_texto,paginas_com_texto,observacao,data
+Bom Despacho,Lei Orgânica,https://sapl.bomdespacho.mg.leg.br/norma/1710,bom_despacho_lei_organica.pdf,0.54,35,sim,35,,22/12/2026
+Bom Despacho,Regimento Interno,https://sapl.bomdespacho.mg.leg.br/norma/2664,bom_despacho_regimento.pdf,0.24,88,sim,88,,22/12/2026
+Congonhas,Lei Orgânica,https://sapl.congonhas.mg.leg.br/norma/2355,congonhas_lei_organica.pdf,0.5,49,sim,49,,22/12/2026
+Congonhas,Regimento Interno,https://sapl.congonhas.mg.leg.br/norma/7244,congonhas_regimento.pdf,0.88,50,sim,50,,22/12/2026
+Contagem,Lei Orgânica,https://sapl.contagem.mg.leg.br/norma/4259,contagem_lei_organica.pdf,32.06,110,sim,109,,22/12/2026
+Contagem,Regimento Interno,https://sapl.contagem.mg.leg.br/norma/4255,contagem_regimento.pdf,1.12,74,sim,74,,22/12/2026
+Divinópolis,Lei Orgânica,https://sapl.divinopolis.mg.leg.br/norma/1865,divinopolis_lei_organica.pdf,0.67,77,sim,77,,22/12/2026
+Divinópolis,Regimento Interno,https://sapl.divinopolis.mg.leg.br/norma/9262,divinopolis_regimento.pdf,0.89,123,sim,123,,22/12/2026
+Itabirito,Lei Orgânica,https://sapl.itabirito.mg.leg.br/norma/5327,itabirito_lei_organica.pdf,18.28,91,não,0,sem texto extraível (provavelmente imagem escaneada),22/12/2026
+Itabirito,Regimento Interno,https://sapl.itabirito.mg.leg.br/norma/3051,itabirito_regimento.pdf,44.53,68,sim,68,,22/12/2026
+Matozinhos,Lei Orgânica,https://sapl.matozinhos.mg.leg.br/norma/3,matozinhos_lei_organica.pdf,0.74,67,sim,67,,22/12/2026
+Matozinhos,Regimento Interno,https://sapl.matozinhos.mg.leg.br/norma/2,matozinhos_regimento.pdf,0.71,90,sim,90,,22/12/2026
+Piumhi,Lei Orgânica,https://sapl.piumhi.mg.leg.br/norma/834,piumhi_lei_organica.pdf,0.47,53,sim,53,,22/12/2026
+Piumhi,Regimento Interno,https://sapl.piumhi.mg.leg.br/norma/835,piumhi_regimento.pdf,0.6,88,sim,88,,22/12/2026
