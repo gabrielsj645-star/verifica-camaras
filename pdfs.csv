@@ -1,15 +1,15 @@
 nome,documento,link_pdf,arquivo,megabytes,paginas,tem_texto,paginas_com_texto,observacao,data
-Bom Despacho,Lei Orgânica,https://sapl.bomdespacho.mg.leg.br/norma/1710,bom_despacho_lei_organica.pdf,0.54,35,sim,35,,22/12/2026
-Bom Despacho,Regimento Interno,https://sapl.bomdespacho.mg.leg.br/norma/2664,bom_despacho_regimento.pdf,0.24,88,sim,88,,22/12/2026
-Congonhas,Lei Orgânica,https://sapl.congonhas.mg.leg.br/norma/2355,congonhas_lei_organica.pdf,0.5,49,sim,49,,22/12/2026
-Congonhas,Regimento Interno,https://sapl.congonhas.mg.leg.br/norma/7244,congonhas_regimento.pdf,0.88,50,sim,50,,22/12/2026
-Contagem,Lei Orgânica,https://sapl.contagem.mg.leg.br/norma/4259,contagem_lei_organica.pdf,32.06,110,sim,109,,22/12/2026
-Contagem,Regimento Interno,https://sapl.contagem.mg.leg.br/norma/4255,contagem_regimento.pdf,1.12,74,sim,74,,22/12/2026
-Divinópolis,Lei Orgânica,https://sapl.divinopolis.mg.leg.br/norma/1865,divinopolis_lei_organica.pdf,0.67,77,sim,77,,22/12/2026
-Divinópolis,Regimento Interno,https://sapl.divinopolis.mg.leg.br/norma/9262,divinopolis_regimento.pdf,0.89,123,sim,123,,22/12/2026
-Itabirito,Lei Orgânica,https://sapl.itabirito.mg.leg.br/norma/5327,itabirito_lei_organica.pdf,18.28,91,não,0,sem texto extraível (provavelmente imagem escaneada),22/12/2026
-Itabirito,Regimento Interno,https://sapl.itabirito.mg.leg.br/norma/3051,itabirito_regimento.pdf,44.53,68,sim,68,,22/12/2026
-Matozinhos,Lei Orgânica,https://sapl.matozinhos.mg.leg.br/norma/3,matozinhos_lei_organica.pdf,0.74,67,sim,67,,22/12/2026
-Matozinhos,Regimento Interno,https://sapl.matozinhos.mg.leg.br/norma/2,matozinhos_regimento.pdf,0.71,90,sim,90,,22/12/2026
-Piumhi,Lei Orgânica,https://sapl.piumhi.mg.leg.br/norma/834,piumhi_lei_organica.pdf,0.47,53,sim,53,,22/12/2026
-Piumhi,Regimento Interno,https://sapl.piumhi.mg.leg.br/norma/835,piumhi_regimento.pdf,0.6,88,sim,88,,22/12/2026
+Bom Despacho,Lei Orgânica,http://sapl.bomdespacho.mg.leg.br/media/sapl/public/normajuridica/1990/1710/lei_organica_-_compilada_ate_emenda_51.pdf,bom_despacho_lei_organica.pdf,0.54,35,sim,35,,22/12/2026
+Bom Despacho,Regimento Interno,http://sapl.bomdespacho.mg.leg.br/media/sapl/public/normajuridica/2012/2664/regimento_interno_camara_municipal_-_atual._ate_rsolucao_1154-2024.pdf,bom_despacho_regimento.pdf,0.24,88,sim,88,,22/12/2026
+Congonhas,Lei Orgânica,http://sapl.congonhas.mg.leg.br/media/sapl/public/normajuridica/1990/2355/lei_organica_municipal_-_set_2023.pdf,congonhas_lei_organica.pdf,0.5,49,sim,49,,22/12/2026
+Congonhas,Regimento Interno,http://sapl.congonhas.mg.leg.br/media/sapl/public/normajuridica/1992/7244/regimento_interno_-_atualizado_abril_2022.pdf,congonhas_regimento.pdf,0.88,50,sim,50,,22/12/2026
+Contagem,Lei Orgânica,http://sapl.contagem.mg.leg.br/media/sapl/public/normajuridica/1990/4259/4259_texto_integral.pdf,contagem_lei_organica.pdf,32.06,110,sim,109,,22/12/2026
+Contagem,Regimento Interno,http://sapl.contagem.mg.leg.br/media/sapl/public/normajuridica/1993/4255/4255_texto_integral.pdf,contagem_regimento.pdf,1.12,74,sim,74,,22/12/2026
+Divinópolis,Lei Orgânica,http://sapl.divinopolis.mg.leg.br/media/sapl/public/normajuridica/1998/1865/lom_-_atualizada_-_com_timbre.pdf,divinopolis_lei_organica.pdf,0.67,77,sim,77,,22/12/2026
+Divinópolis,Regimento Interno,http://sapl.divinopolis.mg.leg.br/media/sapl/public/normajuridica/2008/9262/392-2008_-_atualizada.pdf,divinopolis_regimento.pdf,0.89,123,sim,123,,22/12/2026
+Itabirito,Lei Orgânica,http://sapl.itabirito.mg.leg.br/media/sapl/public/normajuridica/2024/5327/consolidacao_da_lei_organica_01.2024.pdf,itabirito_lei_organica.pdf,18.28,91,não,0,sem texto extraível (provavelmente imagem escaneada),22/12/2026
+Itabirito,Regimento Interno,http://sapl.itabirito.mg.leg.br/media/sapl/public/normajuridica/2024/3051/resolucao_no_20_2024_ocr.pdf,itabirito_regimento.pdf,44.53,68,sim,68,,22/12/2026
+Matozinhos,Lei Orgânica,http://sapl.matozinhos.mg.leg.br/media/sapl/public/normajuridica/1994/3/lei_organica_atual.pdf,matozinhos_lei_organica.pdf,0.74,67,sim,67,,22/12/2026
+Matozinhos,Regimento Interno,http://sapl.matozinhos.mg.leg.br/media/sapl/public/normajuridica/2022/2/resolucao_338.2022_-_regimento_interno_consolidado_em_31.12.2025.pdf,matozinhos_regimento.pdf,0.71,90,sim,90,,22/12/2026
+Piumhi,Lei Orgânica,http://sapl.piumhi.mg.leg.br/media/sapl/public/normajuridica/1990/834/2_lei_organica_atualizada_ate_19_de_novembro_de_2020.pdf,piumhi_lei_organica.pdf,0.47,53,sim,53,,22/12/2026
+Piumhi,Regimento Interno,http://sapl.piumhi.mg.leg.br/media/sapl/public/normajuridica/2016/835/regimento_interno_atualizado_-_02-07-2019_2.pdf,piumhi_regimento.pdf,0.6,88,sim,88,,22/12/2026

@@ -84,6 +84,10 @@ python -m ruff check
 
 - **Baixar sem repetir arquivos e sem salvar pela metade:** eu decidi baixar cada PDF primeiro como arquivo temporário `.part`), só renomear quando terminar e pular os que já estão na pasta `pdfs/` (que fica de fora do Git pelo `.gitignore`). Fiz isso para não ficar com arquivo quebrado se a conexão cair, não sobrecarregar os portais e não deixar o repositório pesado. O que fica de fora são versões novas de um PDF que já foi baixado antes (para baixar de novo, tem que apagar o arquivo da pasta).
 
+- **Texto vindo de OCR:** eu decidi contar como `sim` quando o PDF escaneado já vem com camada de texto gerada por OCR e bate o mínimo de caracteres por página. Fiz isso porque o `pypdf` consegue ler esse texto normalmente, então o conteúdo já dá para pesquisar e copiar sem eu precisar rodar OCR por fora. O que fica de fora é conferir se esse OCR tem erros de leitura ou palavras trocadas (e PDFs escaneados que vêm sem essa camada continuam saindo como `não`).
+
+
+
 - **Como saber se o PDF tem texto ou é só imagem:** eu decidi usar a biblioteca `pypdf` e marcar `sim` quando o arquivo tem média de pelo menos 50 caracteres por página e pelo menos metade das páginas tem texto; quando não chega nisso, marco `não` e anoto na observação que parece imagem escaneada. Fiz isso porque alguns PDFs escaneados têm uma linha solta ou número de página, mas não têm o texto da lei de verdade para ler ou pesquisar. O que fica de fora são PDFs escaneados que precisariam de leitura de imagem (OCR) para virar texto.
 
 - **Quando o download falha ou o PDF não abre:** eu decidi marcar `não deu para saber`, anotar o motivo na observação e seguir para o próximo arquivo. Fiz isso para o programa não travar no meio por causa de um arquivo corrompido, protegido por senha ou fora do ar. O que fica de fora são os dados desses arquivos que deram erro, que precisam ser conferidos à mão.
