@@ -4,6 +4,7 @@ from datetime import datetime
 from pathlib import Path
 
 from pypdf import PdfReader
+from pypdf.errors import PyPdfError
 
 MIN_CARACTERES_POR_PAGINA = 50
 
@@ -19,7 +20,7 @@ def normalizar_nome(texto):
 
 
 def carregar_metadados(arquivo_documentos="documentos.csv"):
-    """Mapeia o nome do ficheiro PDF para nome da Câmara, documento e link."""
+    """Mapeia o nome do arquivo PDF para nome da Câmara, documento e link."""
     mapa = {}
     caminho = Path(arquivo_documentos)
     if not caminho.exists():
@@ -51,7 +52,6 @@ def inspecionar_pdf(caminho_pdf, metadados=None):
     """Lê um PDF e devolve os dados no formato pedido para o pdfs.csv."""
     caminho = Path(caminho_pdf)
     info = metadados or {}
-    megabytes = round(caminho.stat().st_size / (1024 * 1024), 2)
     data_hoje = datetime.now().strftime("%d/%m/%Y")
 
     base = {
@@ -59,7 +59,7 @@ def inspecionar_pdf(caminho_pdf, metadados=None):
         "documento": info.get("documento", ""),
         "link_pdf": info.get("link_pdf", ""),
         "arquivo": caminho.name,
-        "megabytes": megabytes,
+        "megabytes": 0.0,
         "paginas": 0,
         "tem_texto": "não deu para saber",
         "paginas_com_texto": 0,
@@ -68,6 +68,7 @@ def inspecionar_pdf(caminho_pdf, metadados=None):
     }
 
     try:
+        base["megabytes"] = round(caminho.stat().st_size / (1024 * 1024), 2)
         leitor = PdfReader(caminho)
         if leitor.is_encrypted and leitor.decrypt("") == 0:
             base["observacao"] = "PDF protegido por senha"
@@ -91,7 +92,7 @@ def inspecionar_pdf(caminho_pdf, metadados=None):
                 total_caracteres += qtd
                 if qtd >= MIN_CARACTERES_POR_PAGINA:
                     paginas_com_texto += 1
-            except Exception:
+            except (PyPdfError, ValueError, KeyError, TypeError, IndexError):
                 paginas_com_erro += 1
 
         media = total_caracteres / total_paginas
@@ -117,28 +118,33 @@ def inspecionar_pdf(caminho_pdf, metadados=None):
         base["observacao"] = observacao
         return base
 
-    except Exception as erro:
+    except (PyPdfError, OSError, ValueError, NotImplementedError) as erro:
         base["observacao"] = f"erro ao abrir PDF ({type(erro).__name__})"
         return base
+
+
+def registrar_falha_download(item):
+    """Monta a linha do pdfs.csv quando o download do documento falha."""
+    return {
+        "nome": item.get("nome", ""),
+        "documento": item.get("documento", ""),
+        "link_pdf": item.get("link_pdf", ""),
+        "arquivo": "",
+        "megabytes": 0.0,
+        "paginas": 0,
+        "tem_texto": "não deu para saber",
+        "paginas_com_texto": 0,
+        "observacao": f"falha no download ({item.get('motivo_erro', 'erro desconhecido')})",
+        "data": datetime.now().strftime("%d/%m/%Y"),
+    }
 
 
 def gerar_pdfs_csv(
     pasta_pdfs="pdfs",
     arquivo_documentos="documentos.csv",
     arquivo_saida="pdfs.csv",
+    itens_baixados=None,
 ):
-    pasta = Path(pasta_pdfs)
-    if not pasta.exists():
-        print(f"Pasta '{pasta_pdfs}' não encontrada.")
-        return
-
-    arquivos = sorted(pasta.glob("*.pdf"))
-    if not arquivos:
-        print(f"Nenhum PDF encontrado em '{pasta_pdfs}'.")
-        return
-
-    metadados_por_arquivo = carregar_metadados(arquivo_documentos)
-
     colunas = [
         "nome",
         "documento",
@@ -152,6 +158,36 @@ def gerar_pdfs_csv(
         "data",
     ]
 
+    if itens_baixados is None:
+        pasta = Path(pasta_pdfs)
+        if not pasta.exists():
+            print(f"Pasta '{pasta_pdfs}' não encontrada.")
+            return
+
+        arquivos = sorted(pasta.glob("*.pdf"))
+        if not arquivos:
+            print(f"Nenhum PDF encontrado em '{pasta_pdfs}'.")
+            return
+
+        metadados_por_arquivo = carregar_metadados(arquivo_documentos)
+        fila = [
+            {
+                "caminho_arquivo": str(caminho),
+                "metadados": metadados_por_arquivo.get(caminho.name),
+                "motivo_erro": "",
+            }
+            for caminho in arquivos
+        ]
+    else:
+        fila = [
+            {
+                "caminho_arquivo": item.get("caminho_arquivo", ""),
+                "metadados": item,
+                "motivo_erro": item.get("motivo_erro", ""),
+            }
+            for item in itens_baixados
+        ]
+
     com_texto = 0
     sem_texto = 0
     com_erro = 0
@@ -161,11 +197,16 @@ def gerar_pdfs_csv(
         escritor.writeheader()
         saida.flush()
 
-        for caminho in arquivos:
-            print(f"Lendo {caminho.name}...", end=" ", flush=True)
-            resultado = inspecionar_pdf(
-                caminho, metadados_por_arquivo.get(caminho.name)
-            )
+        for entrada in fila:
+            if entrada["motivo_erro"]:
+                resultado = registrar_falha_download(entrada["metadados"])
+                rotulo = f"{resultado['nome']} - {resultado['documento']}"
+                print(f"Lendo {rotulo}...", end=" ", flush=True)
+            else:
+                caminho = Path(entrada["caminho_arquivo"])
+                print(f"Lendo {caminho.name}...", end=" ", flush=True)
+                resultado = inspecionar_pdf(caminho, entrada["metadados"])
+
             escritor.writerow(resultado)
             saida.flush()
 
@@ -184,10 +225,11 @@ def gerar_pdfs_csv(
             )
 
     print(
-        f"\nConcluído: {len(arquivos)} PDFs analisados em '{arquivo_saida}' "
+        f"\nConcluído: {len(fila)} PDFs analisados em '{arquivo_saida}' "
         f"(com texto: {com_texto}, sem texto/imagem: {sem_texto}, erro: {com_erro})."
     )
 
 
 if __name__ == "__main__":
     gerar_pdfs_csv()
+
