@@ -6,4 +6,4 @@ pdfs/
 *.db
 dados/
 ocr/
-
+.ruff_cache/
