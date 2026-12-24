@@ -2,7 +2,11 @@ import os
 
 from dotenv import load_dotenv
 
-VARIAVEIS_OBRIGATORIAS = ("CAMINHO_DO_BANCO", "CHAVE_DE_TREINO")
+VARIAVEIS_OBRIGATORIAS = (
+    "CAMINHO_DO_BANCO",
+    "CAMINHO_DO_TESSERACT",
+    "CHAVE_DE_TREINO",
+)
 
 
 def carregar_configuracao(caminho_env=None):
@@ -28,4 +32,5 @@ if __name__ == "__main__":
     configuracao = carregar_configuracao()
     print("Configuração carregada com sucesso:")
     print(f"CAMINHO_DO_BANCO = {configuracao['CAMINHO_DO_BANCO']}")
+    print(f"CAMINHO_DO_TESSERACT = {configuracao['CAMINHO_DO_TESSERACT']}")
     print("CHAVE_DE_TREINO = [carregada]")
