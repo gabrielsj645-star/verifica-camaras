@@ -2,3 +2,8 @@ __pycache__/
 .pytest_cache/
 *.pyc
 pdfs/
+.env
+*.db
+dados/
+ocr/
+.ruff_cache/
