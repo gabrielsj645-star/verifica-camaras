@@ -1,21 +1,21 @@
 nome,site_abriu,portal_abriu,motivo_da_falha,data
-Betim,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 12:53
-Bom Despacho,sim,sim,,22/12/2026 12:53
-Brumadinho,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 12:53
-Congonhas,sim,sim,,22/12/2026 12:53
-Contagem,sim,sim,,22/12/2026 12:53
-Divinópolis,sim,sim,,22/12/2026 12:53
-Ibirité,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 12:53
-Itabirito,sim,sim,,22/12/2026 12:53
-Mariana,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 12:53
-Matozinhos,sim,sim,,22/12/2026 12:53
-Nova Lima,sim,sim,,22/12/2026 12:53
-Ouro Preto,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 12:53
-Piumhi,sim,sim,,22/12/2026 12:53
-Pouso Alegre,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 12:53
-Ribeirão das Neves,não,não,site: o servidor recusou o pedido (403); portal: endereço não existe (erro de DNS),22/12/2026 12:53
-Sabará,sim,sim,,22/12/2026 12:53
-Santa Luzia,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 12:53
-Três Pontas,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 12:53
-Vespasiano,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 12:53
-Viçosa,não,não,site: o servidor não respondeu no tempo limite; portal: endereço não existe (erro de DNS),22/12/2026 12:54
+Betim,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 21:41
+Bom Despacho,sim,sim,,22/12/2026 21:41
+Brumadinho,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 21:41
+Congonhas,sim,sim,,22/12/2026 21:41
+Contagem,sim,sim,,22/12/2026 21:41
+Divinópolis,sim,sim,,22/12/2026 21:41
+Ibirité,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 21:41
+Itabirito,sim,sim,,22/12/2026 21:41
+Mariana,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 21:41
+Matozinhos,sim,sim,,22/12/2026 21:41
+Nova Lima,sim,sim,,22/12/2026 21:41
+Ouro Preto,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 21:41
+Piumhi,sim,sim,,22/12/2026 21:41
+Pouso Alegre,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 21:41
+Ribeirão das Neves,não,não,site: o servidor recusou o pedido (403); portal: endereço não existe (erro de DNS),22/12/2026 21:41
+Sabará,sim,sim,,22/12/2026 21:41
+Santa Luzia,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 21:41
+Três Pontas,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 21:41
+Vespasiano,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 21:41
+Viçosa,sim,não,portal: endereço não existe (erro de DNS),22/12/2026 21:41

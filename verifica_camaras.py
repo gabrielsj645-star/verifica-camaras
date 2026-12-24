@@ -4,7 +4,9 @@ from datetime import datetime
 
 import requests
 
+from baixa_pdfs import baixar_pdfs_do_csv
 from busca_documentos import gerar_documentos_csv
+from verifica_pdfs import gerar_pdfs_csv
 
 HEADERS = {
     "User-Agent": (
@@ -122,3 +124,10 @@ def executar_verificacao(
 if __name__ == "__main__":
     executar_verificacao()
     gerar_documentos_csv("camaras.csv", "resultado.csv", "documentos.csv")
+    itens_baixados = baixar_pdfs_do_csv("documentos.csv", "pdfs")
+    gerar_pdfs_csv(
+        pasta_pdfs="pdfs",
+        arquivo_documentos="documentos.csv",
+        arquivo_saida="pdfs.csv",
+        itens_baixados=itens_baixados,
+    )

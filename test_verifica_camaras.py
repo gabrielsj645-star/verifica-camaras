@@ -18,12 +18,14 @@ def test_itabirito_abre():
 
 
 def test_portal_betim_falha_porque_a_conexao_nao_abre():
-    with patch(
-        "verifica_camaras.requests.get",
-        side_effect=requests.exceptions.ConnectionError,
+    with (
+        patch(
+            "verifica_camaras.requests.get",
+            side_effect=requests.exceptions.ConnectionError,
+        ),
+        patch("verifica_camaras.time.sleep"),
     ):
-        with patch("verifica_camaras.time.sleep"):
-            abriu, motivo = verificar_url("https://sapl.betim.mg.leg.br", tentativas=2)
+        abriu, motivo = verificar_url("https://sapl.betim.mg.leg.br", tentativas=2)
 
     assert abriu == "não"
     assert "conexão" in motivo
@@ -34,9 +36,11 @@ def test_endereco_que_nao_existe_falha_com_erro_dns():
         "Failed to resolve 'sapl.betim.mg.leg.br' (NameResolutionError)"
     )
 
-    with patch("verifica_camaras.requests.get", side_effect=erro_dns) as mock_get:
-        with patch("verifica_camaras.time.sleep") as mock_sleep:
-            abriu, motivo = verificar_url("https://sapl.betim.mg.leg.br", tentativas=2)
+    with (
+        patch("verifica_camaras.requests.get", side_effect=erro_dns) as mock_get,
+        patch("verifica_camaras.time.sleep") as mock_sleep,
+    ):
+        abriu, motivo = verificar_url("https://sapl.betim.mg.leg.br", tentativas=2)
 
     assert abriu == "não"
     assert "DNS" in motivo
@@ -58,18 +62,28 @@ def test_pagina_que_nao_existe_falha_com_404():
 
 
 def test_verificar_url_timeout():
-    with patch("verifica_camaras.requests.get", side_effect=requests.exceptions.Timeout):
-        with patch("verifica_camaras.time.sleep"):
-            abriu, motivo = verificar_url("https://site-lento.mg.leg.br", tentativas=2)
+    with (
+        patch(
+            "verifica_camaras.requests.get",
+            side_effect=requests.exceptions.Timeout,
+        ),
+        patch("verifica_camaras.time.sleep"),
+    ):
+        abriu, motivo = verificar_url("https://site-lento.mg.leg.br", tentativas=2)
 
     assert abriu == "não"
     assert "tempo limite" in motivo
 
 
 def test_verificar_url_erro_ssl():
-    with patch("verifica_camaras.requests.get", side_effect=requests.exceptions.SSLError):
-        with patch("verifica_camaras.time.sleep"):
-            abriu, motivo = verificar_url("https://ssl-invalido.mg.leg.br", tentativas=2)
+    with (
+        patch(
+            "verifica_camaras.requests.get",
+            side_effect=requests.exceptions.SSLError,
+        ),
+        patch("verifica_camaras.time.sleep"),
+    ):
+        abriu, motivo = verificar_url("https://ssl-invalido.mg.leg.br", tentativas=2)
 
     assert abriu == "não"
     assert "SSL" in motivo
@@ -91,9 +105,11 @@ def test_erro_500_tenta_novamente_e_falha():
     resposta_falsa = MagicMock()
     resposta_falsa.status_code = 500
 
-    with patch("verifica_camaras.requests.get", return_value=resposta_falsa) as mock_get:
-        with patch("verifica_camaras.time.sleep") as mock_sleep:
-            abriu, motivo = verificar_url("https://site-instavel.mg.leg.br", tentativas=2)
+    with (
+        patch("verifica_camaras.requests.get", return_value=resposta_falsa) as mock_get,
+        patch("verifica_camaras.time.sleep") as mock_sleep,
+    ):
+        abriu, motivo = verificar_url("https://site-instavel.mg.leg.br", tentativas=2)
 
     assert abriu == "não"
     assert "500" in motivo
@@ -107,12 +123,14 @@ def test_erro_500_na_primeira_e_abre_na_segunda():
     resposta_200 = MagicMock()
     resposta_200.status_code = 200
 
-    with patch(
-        "verifica_camaras.requests.get",
-        side_effect=[resposta_500, resposta_200],
-    ) as mock_get:
-        with patch("verifica_camaras.time.sleep") as mock_sleep:
-            abriu, motivo = verificar_url("https://site-instavel.mg.leg.br", tentativas=2)
+    with (
+        patch(
+            "verifica_camaras.requests.get",
+            side_effect=[resposta_500, resposta_200],
+        ) as mock_get,
+        patch("verifica_camaras.time.sleep") as mock_sleep,
+    ):
+        abriu, motivo = verificar_url("https://site-instavel.mg.leg.br", tentativas=2)
 
     assert abriu == "sim"
     assert motivo == ""
@@ -148,3 +166,4 @@ def test_executar_verificacao_gera_csv(tmp_path):
     assert linhas[0]["portal_abriu"] == "não"
     assert linhas[0]["motivo_da_falha"] == "portal: erro de conexão"
     assert linhas[0]["data"] != ""
+
