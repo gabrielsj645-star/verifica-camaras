@@ -4,7 +4,7 @@ from datetime import datetime
 from pathlib import Path
 
 from pypdf import PdfReader
-from pypdf.errors import PyPdfError
+from pypdf.errors import DependencyError, PyPdfError
 
 MIN_CARACTERES_POR_PAGINA = 50
 
@@ -101,6 +101,9 @@ def inspecionar_pdf(caminho_pdf, metadados=None):
         if media >= MIN_CARACTERES_POR_PAGINA and paginas_com_texto >= total_paginas / 2:
             base["tem_texto"] = "sim"
             observacao = ""
+        elif paginas_com_erro > 0:
+            base["tem_texto"] = "não deu para saber"
+            observacao = f"{paginas_com_erro} página(s) falharam na leitura"
         elif paginas_com_texto > 0:
             base["tem_texto"] = "não"
             observacao = (
@@ -111,14 +114,20 @@ def inspecionar_pdf(caminho_pdf, metadados=None):
             base["tem_texto"] = "não"
             observacao = "sem texto extraível (provavelmente imagem escaneada)"
 
-        if paginas_com_erro > 0:
+        if paginas_com_erro > 0 and base["tem_texto"] == "sim":
             aviso = f"{paginas_com_erro} página(s) falharam na leitura"
             observacao = f"{observacao}; {aviso}" if observacao else aviso
 
         base["observacao"] = observacao
         return base
 
-    except (PyPdfError, OSError, ValueError, NotImplementedError) as erro:
+    except (
+        PyPdfError,
+        DependencyError,
+        OSError,
+        ValueError,
+        NotImplementedError,
+    ) as erro:
         base["observacao"] = f"erro ao abrir PDF ({type(erro).__name__})"
         return base
 
@@ -232,4 +241,3 @@ def gerar_pdfs_csv(
 
 if __name__ == "__main__":
     gerar_pdfs_csv()
-
