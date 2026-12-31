@@ -1,4 +1,3 @@
-```
 # Verifica Câmaras MG
 
 Programa em Python que lê a lista de 20 Câmaras Municipais de Minas Gerais (`camaras.csv`), testa se o site e o portal de leis de cada uma estão abrindo (`resultado.csv`), nos portais que funcionam consulta os dados para ver se a Lei Orgânica e o Regimento Interno estão publicados (`documentos.csv`), baixa os PDFs encontrados, confere se têm texto ou se são só imagem (`pdfs.csv`), passa OCR no que for só imagem e carrega tudo num banco SQLite (`dados/camaras.db`).
